@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const m = html.match(/<script>\n(\{[\s\S]*?\n\})\n<\/script>/);
-const START = 'curves(20);margin();rnd=mul(7);reset();for(let i=0;i<400;i++)tick();setPlay(playing);render();requestAnimationFrame(frame);';
+const START = 'curves(20);margin();rnd=mul(7);reset();for(let i=0;i<4000;i++)tick();setPlay(playing);render();requestAnimationFrame(frame);';
 if (!m || !m[1].includes(START)) throw new Error('page script or start-up line not found');
 const values = { jsr: '-10', per: '20', spd: '12' };
 const els = {};
