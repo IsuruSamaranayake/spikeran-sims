@@ -2,7 +2,7 @@
 
 Small, reproducible simulations for **SPIKE-RAN**, a research project on detecting smart 5G jamming with low-power neuromorphic hardware. SPIKE-RAN is a "Sentinel" that sits next to a 5G radio. It watches the few parts of the signal that smart jammers attack (SSB, PDCCH and DM-RS), turns changes into spikes, names the attack, and writes an evidence record that an AI agent's claims are checked against.
 
-**▶ Live demos (run in your browser):** [final design vs older designs](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/) · [toy 1: the whole pipeline](https://isurusamaranayake.github.io/spikeran-sims/02_toy1_live_simulator/)
+**▶ Live demos (run in the browser):** [final design vs older designs](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/) · [toy 1: the whole pipeline](https://isurusamaranayake.github.io/spikeran-sims/02_toy1_live_simulator/)
 
 > **Please read this first.** Everything here is a simplified simulation with hand-chosen settings. It shows that the *logic* of the design works end to end and helps explain the ideas. It does **not** use real radio signals, real synchronisation, a trained SNN or neuromorphic hardware, and its numbers are **not** results to quote. The real system is meant to be measured on a cabled O-RAN testbed.
 
