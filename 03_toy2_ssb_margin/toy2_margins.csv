@@ -1,0 +1,5 @@
+detector,detect_jsr_db,margin_db
+Slot-clocked LIF (0.7 per slot),-10.0,8.0
+Schedule-clocked LIF (0.7 per SSB),-10.0,8.0
+Slot-clocked LIF tuned for 20 ms,-10.0,8.0
+Per-SSB CUSUM (non-spiking),-11.0,9.0

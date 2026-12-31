@@ -1,0 +1,25 @@
+detector,ssb_period_ms,false_alarm,p_detect_at_-8dB
+Slot-clocked LIF (0.7 per slot),5,0.08025,1.0
+Schedule-clocked LIF (0.7 per SSB),5,0.047875,1.0
+Slot-clocked LIF tuned for 20 ms,5,0.220875,1.0
+Per-SSB CUSUM (non-spiking),5,0.0505,1.0
+Slot-clocked LIF (0.7 per slot),10,0.044,1.0
+Schedule-clocked LIF (0.7 per SSB),10,0.04825,1.0
+Slot-clocked LIF tuned for 20 ms,10,0.104,1.0
+Per-SSB CUSUM (non-spiking),10,0.050875,1.0
+Slot-clocked LIF (0.7 per slot),20,0.020875,0.9995
+Schedule-clocked LIF (0.7 per SSB),20,0.050375,0.999875
+Slot-clocked LIF tuned for 20 ms,20,0.050375,0.999875
+Per-SSB CUSUM (non-spiking),20,0.044375,1.0
+Slot-clocked LIF (0.7 per slot),40,0.011125,0.999
+Schedule-clocked LIF (0.7 per SSB),40,0.048625,1.0
+Slot-clocked LIF tuned for 20 ms,40,0.021125,0.999875
+Per-SSB CUSUM (non-spiking),40,0.0445,1.0
+Slot-clocked LIF (0.7 per slot),80,0.002,0.952375
+Schedule-clocked LIF (0.7 per SSB),80,0.045375,1.0
+Slot-clocked LIF tuned for 20 ms,80,0.010625,0.99925
+Per-SSB CUSUM (non-spiking),80,0.04775,1.0
+Slot-clocked LIF (0.7 per slot),160,0.002,0.958875
+Schedule-clocked LIF (0.7 per SSB),160,0.04725,1.0
+Slot-clocked LIF tuned for 20 ms,160,0.002,0.958875
+Per-SSB CUSUM (non-spiking),160,0.04875,1.0

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIKE-RAN live simulator</title>
+<meta name="claude:search" content="An interactive toy simulator of a 5G jamming detector pipeline. Pick a jamming type and strength and watch a resource grid, region spikes, a small leaky integrate-and-fire stage, a rule-based cross-check, an evidence record and an agent-claim validator update slot by slot. Styled like a precision instrument panel in aluminium grey with orange accents. Also called a protocol-aware jamming demo or neuromorphic detection sandbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#121316,#eceef1);--pan:light-dark(#f7f8f9,#1d1e21);--line:light-dark(#c8cbd0,#34363b);--mut:light-dark(#555b63,#a1a7af);--acc:#ff4f00;--ok:light-dark(#0a7a3d,#3ccf7d);--bad:light-dark(#c8281c,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px);max-width:1340px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:600}
+h2{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;font-size:16px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+#grid{width:100%;aspect-ratio:14/9;display:block;border-radius:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ctl label{display:block;font-size:14px;margin:10px 0 2px}
+.ctl select{width:100%;min-height:44px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.ck{display:flex;gap:10px;align-items:center;font-size:15px;margin:8px 0;min-height:36px}
+.ck input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.ck label{margin:0;font-size:15px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.read b{display:block;font-size:21px;font-weight:600;line-height:1.2}
+.read span{font-size:13px;color:var(--mut)}
+.hdr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+</style>
+<section class="band">
+<h1>SPIKE-RAN live simulator</h1>
+<p style="max-width:72ch;margin:0 0 6px">Jam one region of a toy 5G grid and watch every stage of the Sentinel respond, slot by slot: region spikes, the anomaly pool, a small LIF stage, the region rule, the evidence record and the agent validator.</p>
+<p class="mut" style="margin:0 0 16px">Simulated, simplified signals with hand-set parameters. It shows that the logic fits together end to end; it is not a measured result.</p>
+<div class="top">
+ <div class="pan">
+  <div class="hdr"><span id="slotlbl">Slot 0</span><b id="truthlbl"></b></div>
+  <canvas id="grid" aria-label="Resource grid of the current slot"></canvas>
+  <div class="leg">
+   <span><i style="background:#0a5cff"></i>SSB</span><span><i style="background:#00a5a8"></i>CORESET / PDCCH</span><span><i style="background:#00676a"></i>PDCCH DM-RS</span><span><i style="background:#e0a100"></i>PDSCH DM-RS</span><span><i style="background:#9aa0a8"></i>Data</span><span><i style="background:#ff4f00"></i>Jammed</span><span><i style="background:transparent;border:2px solid currentColor"></i>Region that spiked</span>
+  </div>
+ </div>
+ <div class="pan ctl">
+  <label for="att">Attack</label>
+  <select id="att">
+   <option value="tour">Auto tour: all conditions in turn</option>
+   <option value="none">None (clean channel)</option>
+   <option value="ssb">SSB jamming</option>
+   <option value="pdcch">PDCCH jamming</option>
+   <option value="dmrs">DM-RS jamming</option>
+   <option value="bb">Broadband jamming</option>
+   <option value="tone">Benign interference (unsynchronised tone)</option>
+  </select>
+  <label for="jsr">Jammer-to-signal ratio: <b id="jsrv">0 dB</b></label>
+  <input type="range" id="jsr" min="-20" max="15" step="1" value="0">
+  <label for="thr">Spike threshold: <b id="thrv">3.0 σ</b></label>
+  <input type="range" id="thr" min="2" max="6" step="0.5" value="3">
+  <label for="spd">Speed: <b id="spdv">8 slots/s</b></label>
+  <input type="range" id="spd" min="1" max="30" step="1" value="8">
+  <div class="ck"><input type="checkbox" id="fad" checked><label for="fad">Slow fading (baselines must follow it)</label></div>
+  <div class="ck"><input type="checkbox" id="lie" checked><label for="lie">Agent sometimes makes false claims</label></div>
+  <div class="btns"><button class="pri" id="play">Pause</button><button id="step">Step one slot</button><button id="reset">Reset</button></div>
+  <div class="read"><div><b id="r1">–</b><span>Sentinel says</span></div><div><b id="r2">–</b><span>Region rule</span></div><div><b id="r3">–</b><span>Validator</span></div></div>
+ </div>
+</div>
+</section>
+
+<style>
+.pipe{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.pipe{grid-template-columns:minmax(0,1fr)}}
+#ras{width:100%;height:320px;display:block}
+.neu{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.bar i.f{background:var(--ink)}
+.ev{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:8px;padding:10px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:11em}
+.claim{font-size:15px;margin:6px 0}
+.okc{color:var(--ok);font-weight:600}.badc{color:var(--bad);font-weight:600}
+.pan h2+.mut{margin:0 0 8px}
+</style>
+<section class="band" style="padding-top:0">
+<div class="pipe">
+ <div class="pan">
+  <h2>1. Region spikes and the anomaly pool</h2>
+  <p class="mut">Each feature is compared with its own rolling normal level. Only a change beyond the threshold becomes an up (▲) or down (▼) spike. The strip at the bottom shows the true condition; the newest slot is on the right.</p>
+  <canvas id="ras" aria-label="Spike raster of the last 120 slots"></canvas>
+  <p id="poolinfo" style="margin:8px 0 0;font-size:15px"></p>
+ </div>
+ <div class="pan">
+  <h2>2. Toy LIF stage</h2>
+  <p class="mut">Four leaky neurons with hand-set weights stand in for the trained SNN. They run only when the anomaly pool wakes them. A bar fills to the firing threshold; black means it fired this slot.</p>
+  <div id="neus"></div>
+  <h2 style="margin-top:14px">3. Evidence record</h2>
+  <pre class="ev" id="ev">No alert yet.</pre>
+  <h2 style="margin-top:14px">4. Agent claim and validator</h2>
+  <p class="claim" id="claim">No claim yet.</p>
+  <p class="claim" id="verdict"></p>
+ </div>
+</div>
+</section>
+
+<style>
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.sc div{background:var(--bg);border-radius:8px;padding:10px}
+.sc b{display:block;font-size:26px;font-weight:600;line-height:1.15}
+.sc span{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0"><div class="pan">
+<h2>Running scoreboard</h2>
+<p class="mut" style="margin:0 0 8px">Counted only on slots where the condition can be seen: SSB is sent every 10 simulated slots, so SSB jamming is visible only on those. "Correct" means staying Normal on a clean channel, and reporting Broadband for the benign tone, because the signal alone cannot show intent.</p>
+<div class="scroll"><table class="stack" id="tab"><thead><tr><th>Condition</th><th>Slots counted</th><th>Sentinel (toy LIF) correct</th><th>Region rule correct</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="sc">
+ <div><b id="s1">–</b><span>Slots in which the LIF stage was woken</span></div>
+ <div><b id="s2">–</b><span>LIF work compared with a model that runs every slot (event count, not energy)</span></div>
+ <div><b id="s3">–</b><span>False agent claims caught by the validator</span></div>
+ <div><b id="s4">–</b><span>Sentinel mistakes caught by the validator</span></div>
+</div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px}
+.two ul,details ul{margin:6px 0 0;padding-left:20px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<section class="band" style="padding-top:0"><div class="pan">
+<h2>What this shows, and what it does not</h2>
+<div class="two">
+ <div><b>Shows</b><ul>
+  <li>Smart jamming changes only its own region, so the region pattern names the attack.</li>
+  <li>A quiet channel produces almost no spikes, so the LIF stage sleeps most of the time.</li>
+  <li>Slow fading is absorbed by the rolling baselines instead of raising alarms.</li>
+  <li>The leak gives the LIF stage memory: weak evidence over two slots can still fire it.</li>
+  <li>The validator rejects agent claims about regions that did not change. A made-up claim that happens to name a region that really changed passes, because it is then true.</li>
+  <li>Benign broadband interference looks like broadband jamming: intent cannot be read from the signal.</li>
+ </ul></div>
+ <div><b>Does not show</b><ul>
+  <li>Real I/Q, real synchronisation, real fading or multiple cells.</li>
+  <li>A trained SNN, the Akida chip or any energy figure.</li>
+  <li>Detection rates you could quote: noise and jammer effects are hand-chosen.</li>
+  <li>Adaptive jammers or uplink attacks.</li>
+ </ul></div>
+</div>
+<details><summary>Model details</summary><ul>
+ <li>Grid: 14 symbols × 24 subcarrier groups. CORESET on symbols 0–1 with PDCCH DM-RS on every 4th group; PDSCH DM-RS on symbols 2 and 11, every 2nd group; SSB on symbols 4–7, groups 6–17.</li>
+ <li>SSB every 10 simulated slots (in real 5G, typically every 20 ms, i.e. 40 slots at 30 kHz). One slot = 0.5 ms of 5G time, slowed down for viewing.</li>
+ <li>Seven features: SSB power, PSS peak, CORESET power, PDCCH DM-RS error, PDSCH DM-RS power, PDSCH DM-RS error, data power. Noise SD 0.3 dB (power), 0.4 dB (PSS peak), 0.6 dB (pilot error).</li>
+ <li>Jammer effect with J = 10^(JSR/10): power rises by 10·log10(1 + J·g), pilot error by 10·log10(1 + 10·J·g), with g = 1 on the targeted region; broadband jamming uses g = 0.25 (0.5 on data), the benign tone g = 0.3 (0.6 on data).</li>
+ <li>Baselines: moving average per feature (α = 0.05), updated only after 4 quiet slots in a row, so an attack is not learned as normal.</li>
+ <li>LIF stage: leak 0.7 per slot, threshold 1, reset to 0 on firing; label = the neuron that fired most in the last 4 slots, or Unknown if spikes arrived but none fired.</li>
+ <li>Region rule: data region, or two or more non-SSB regions, changed → Broadband; exactly one region changed → that region; anything else → Unknown.</li>
+ <li>The agent repeats the Sentinel's label, and with the box ticked swaps in a wrong region 30% of the time. The validator accepts a claim only if the region rule saw that region change (for Broadband: the data region or two or more regions).</li>
+ <li>Fixed random seed: Reset replays the same run.</li>
+</ul></details>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ATT={none:'None',ssb:'SSB jamming',pdcch:'PDCCH jamming',dmrs:'DM-RS jamming',bb:'Broadband jamming',tone:'Benign tone'};
+const WANT={none:'Normal',ssb:'SSB',pdcch:'PDCCH',dmrs:'DM-RS',bb:'Broadband',tone:'Broadband'};
+const TOUR=[['none',40],['ssb',60],['pdcch',40],['dmrs',40],['bb',40],['tone',40]];
+const TOURLEN=TOUR.reduce((a,b)=>a+b[1],0);
+const SSBP=10,NS=14,NR=24,HIST=120,WIN=4;
+const F=[
+ {n:'SSB power',r:'SSB',sd:.3},
+ {n:'PSS peak',r:'SSB',sd:.4},
+ {n:'CORESET power',r:'PDCCH',sd:.3},
+ {n:'PDCCH DM-RS error',r:'PDCCH',sd:.6},
+ {n:'PDSCH DM-RS power',r:'DM-RS',sd:.3},
+ {n:'PDSCH DM-RS error',r:'DM-RS',sd:.6},
+ {n:'Data power',r:'Data',sd:.3}];
+const NEU=['SSB','PDCCH','DM-RS','Broadband'];
+const W=NEU.map(()=>new Array(14).fill(0));
+const w=(n,f,d,v)=>{W[n][f*2+d]=v};
+w(0,0,0,.6);w(0,1,1,.8);
+w(1,2,0,.6);w(1,3,0,.8);
+w(2,4,0,.5);w(2,5,0,.9);
+w(3,6,0,.9);[0,2,3,4,5].forEach(f=>w(3,f,0,.35));
+[0,1,2].forEach(n=>w(n,6,0,-.6));
+[2,3].forEach(f=>w(2,f,0,-.5));[4,5].forEach(f=>w(1,f,0,-.5));
+
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function randn(r){let u=0;while(!u)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function hash(x){let h=0x811c9dc5;const s=x.map(v=>v===null?'n':v.toFixed(3)).join(',');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,'0')}
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function cols(){const d=isDark();return{bg:d?'#1d1e21':'#f7f8f9',data:d?'#3a3d43':'#d9dce1',cor:'#00a5a8',pd:'#00676a',dm:'#e0a100',ssb:'#0a5cff',acc:'#ff4f00',ink:d?'#eceef1':'#121316',mut:d?'#a1a7af':'#555b63',line:d?'#34363b':'#c8cbd0',tone:d?'#b7a6e0':'#6f5aa8'}}
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+
+let S,cur=null;
+function curAttack(t){const v=$('att').value;if(v!=='tour')return v;let m=t%TOURLEN;for(const [k,n] of TOUR){if(m<n)return k;m-=n}return'none'}
+function reset(){
+ S={t:0,rs:mul(7),drift:0,base:F.map(()=>0),hist:[],v:NEU.map(()=>0),vd:NEU.map(()=>0),fires:[],sc:{},woke:0,ops:0,dense:0,inj:0,caught:0,err:0,ag:null,ev:null};
+ Object.keys(ATT).forEach(k=>{S.sc[k]={obs:0,lif:0,rule:0}});
+ cur=null;
+}
+function tick(){
+ const t=S.t,a=curAttack(t),ssbSlot=t%SSBP===0,rs=S.rs,n=()=>randn(rs);
+ const jsr=+$('jsr').value,J=10**(jsr/10),k=+$('thr').value;
+ S.drift=$('fad').checked?S.drift*0.995+0.015*n():S.drift*0.95;
+ const P=g=>10*Math.log10(1+J*g),E=g=>10*Math.log10(1+10*J*g);
+ const g={ssb:0,pss:0,cor:0,pd:0,dm:0,dmE:0,dat:0};
+ if(a==='ssb'){g.ssb=1;g.pss=2}
+ if(a==='pdcch'){g.cor=1;g.pd=1}
+ if(a==='dmrs'){g.dm=1;g.dmE=1}
+ if(a==='bb'){g.ssb=g.cor=g.dm=g.pd=g.dmE=.25;g.dat=.5;g.pss=.5}
+ if(a==='tone'){g.ssb=g.cor=g.dm=g.pd=g.dmE=.3;g.dat=.6}
+ const d=S.drift;
+ const x=[ssbSlot?d+P(g.ssb)+F[0].sd*n():null,
+  ssbSlot?-P(g.pss)+F[1].sd*n():null,
+  d+P(g.cor)+F[2].sd*n(),
+  E(g.pd)+F[3].sd*n(),
+  d+P(g.dm)+F[4].sd*n(),
+  E(g.dmE)+F[5].sd*n(),
+  d+P(g.dat)+F[6].sd*n()];
+ const s=new Array(14).fill(0);let any=0;
+ x.forEach((v,i)=>{if(v===null)return;const dv=v-S.base[i];
+  if(dv>k*F[i].sd){s[i*2]=1;any=1}else if(dv<-k*F[i].sd){s[i*2+1]=1;any=1}});
+ S.quiet=any?0:(S.quiet||0)+1;
+ if(S.quiet>=WIN)x.forEach((v,i)=>{if(v!==null)S.base[i]+=0.05*(v-S.base[i])});
+ const regs=[...new Set(F.filter((f,i)=>s[i*2]||s[i*2+1]).map(f=>f.r))];
+ let rule='Normal';
+ const wide=regs.filter(r=>r!=='SSB').length>=2;
+ if(regs.length)rule=regs.includes('Data')||wide?'Broadband':regs.length===1?regs[0]:'Unknown';
+ // event-gated LIF stage
+ const fire=NEU.map(()=>0),nsp=s.reduce((p,q)=>p+q,0);
+ S.dense+=14*NEU.length;
+ if(any){
+  S.woke++;S.ops+=nsp*NEU.length;
+  NEU.forEach((_,j)=>{let I=0;s.forEach((b,i)=>{if(b)I+=W[j][i]});S.v[j]=Math.max(0,S.v[j]*0.7+I);S.vd[j]=Math.min(1,S.v[j]);if(S.v[j]>=1){fire[j]=1;S.v[j]=0}});
+ }else{S.v=S.v.map(v=>v*0.7);S.vd=S.v.map(v=>Math.min(1,v))}
+ S.fires.push(fire);if(S.fires.length>WIN)S.fires.shift();
+ let lif='Normal',conf=0;const cnt=NEU.map((_,j)=>S.fires.reduce((p,f)=>p+f[j],0));
+ if(any){const tot=cnt.reduce((p,q)=>p+q,0),mx=Math.max(...cnt);
+  if(mx>0){lif=NEU[cnt.indexOf(mx)];conf=mx/tot}else lif='Unknown'}
+ // score
+ const want=WANT[a],sc=S.sc[a];
+ if(a!=='ssb'||ssbSlot){sc.obs++;if(lif===want)sc.lif++;if(rule===want)sc.rule++}
+ // evidence + agent
+ let ag=null;
+ if(lif!=='Normal'){
+  const ch=[];F.forEach((f,i)=>{if(s[i*2])ch.push(f.n+' ▲');if(s[i*2+1])ch.push(f.n+' ▼')});
+  S.ev={slot:t,time_ms:+(t*0.5).toFixed(1),attack_type:lif,confidence:+conf.toFixed(2),region_rule:rule,regions_changed:regs,features_changed:ch,cross_check:lif===rule?'agree':'disagree: rule facts are used for checking',fingerprint:hash(x),model:'toy-LIF v0 (hand-set weights)'};
+  let claim=lif==='Unknown'?null:lif,lie=false;
+  if(claim&&$('lie').checked&&rs()<0.3){const o=NEU.filter(q=>q!==claim);claim=o[Math.floor(rs()*o.length)];lie=true;S.inj++}
+  if(claim){const ok=claim==='Broadband'?(regs.includes('Data')||wide):regs.includes(claim);
+   if(!ok){if(lie)S.caught++;else S.err++}
+   ag={t,claim,lie,ok,regs};S.ag=ag}
+ }
+ S.hist.push({s,a,ssbSlot});if(S.hist.length>HIST)S.hist.shift();
+ cur={t,a,ssbSlot,jsr,regs,rule,lif,any,nsp,ag};
+ S.t++;
+}
+
+function fit(c){const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return[g,r.width,r.height]}
+function reType(sy,ro,ssb){if(ssb&&sy>=4&&sy<=7&&ro>=6&&ro<=17)return'ssb';if(sy<=1)return ro%4===1?'pd':'cor';if((sy===2||sy===11)&&ro%2===0)return'dm';return'data'}
+const TYREG={ssb:'SSB',cor:'PDCCH',pd:'PDCCH',dm:'DM-RS',data:'Data'};
+function jamHit(ty,a,ro){if(a==='ssb')return ty==='ssb';if(a==='pdcch')return ty==='cor'||ty==='pd';if(a==='dmrs')return ty==='dm';if(a==='bb')return true;if(a==='tone')return ro===11||ro===12;return false}
+function drawGrid(){
+ const[g,W0,H0]=fit($('grid')),C=cols();
+ const L=26,T=6,B=24,cw=(W0-L-6)/NS,ch=(H0-T-B)/NR;
+ g.fillStyle=C.bg;g.fillRect(0,0,W0,H0);
+ const a=cur?cur.a:'none',ssb=cur?cur.ssbSlot:false,al=cur?Math.min(.9,Math.max(.2,(cur.jsr+22)/35)):0,lit=cur?cur.regs:[];
+ for(let sy=0;sy<NS;sy++)for(let ro=0;ro<NR;ro++){
+  const ty=reType(sy,ro,ssb),x=L+sy*cw,y=T+(NR-1-ro)*ch;
+  g.fillStyle=C[ty];g.fillRect(x+1,y+1,cw-2,ch-2);
+  if(a!=='none'&&jamHit(ty,a,ro)){g.globalAlpha=a==='bb'||a==='tone'?al*.7:al;g.fillStyle=C.acc;g.fillRect(x+1,y+1,cw-2,ch-2);g.globalAlpha=1}
+  if(lit.includes(TYREG[ty])){g.strokeStyle=C.ink;g.lineWidth=1.5;g.strokeRect(x+1.75,y+1.75,cw-3.5,ch-3.5)}
+ }
+ g.fillStyle=C.mut;g.font='13px Geist,system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
+ g.fillText('time: 14 symbols of one slot →',L+NS*cw/2,H0-6);
+ g.save();g.translate(16,T+NR*ch/2);g.rotate(-Math.PI/2);g.fillText('frequency →',0,0);g.restore();
+}
+function drawRas(){
+ const[g,W0,H0]=fit($('ras')),C=cols();
+ const L=Math.min(158,W0*.42),strip=14,rh=(H0-strip-10)/14,cw=(W0-L-2)/HIST;
+ const RC={SSB:C.ssb,PDCCH:C.cor,'DM-RS':C.dm,Data:C.ink};
+ const AC={none:C.line,ssb:C.ssb,pdcch:C.cor,dmrs:C.dm,bb:C.acc,tone:C.tone};
+ g.fillStyle=C.bg;g.fillRect(0,0,W0,H0);
+ g.font='13px Geist,system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';
+ for(let j=0;j<14;j++){const y=j*rh;
+  if(j%2===0){g.fillStyle=C.line;g.globalAlpha=.35;g.fillRect(L,y,W0-L,rh*2);g.globalAlpha=1}
+  g.fillStyle=C.mut;const nm=F[j>>1].n;g.fillText((W0<520?nm.replace(' power',' pwr').replace(' error',' err'):nm)+(j%2?' ▼':' ▲'),L-6,y+rh/2)}
+ S.hist.forEach((h,i)=>{const x=L+i*cw;
+  h.s.forEach((b,j)=>{if(b){g.fillStyle=RC[F[j>>1].r];g.fillRect(x,j*rh+2,Math.max(cw-.5,1.5),rh-4)}});
+  g.fillStyle=AC[h.a];g.fillRect(x,H0-strip,cw+.6,strip)});
+ g.fillStyle=C.mut;g.fillText('true condition',L-6,H0-strip/2);
+}
+function render(){
+ drawGrid();drawRas();
+ const c=cur;
+ $('slotlbl').textContent=c?`Slot ${c.t} · ${(c.t*0.5).toFixed(1)} ms of 5G time${c.ssbSlot?' · SSB sent':''}`:'Slot –';
+ $('truthlbl').textContent=c?'True condition: '+ATT[c.a]:'';
+ $('r1').textContent=c?c.lif:'–';$('r2').textContent=c?c.rule:'–';
+ const r3=$('r3');
+ if(c&&c.ag){r3.textContent=c.ag.ok?'Supported':'Flagged';r3.className=c.ag.ok?'okc':'badc'}else{r3.textContent='–';r3.className=''}
+ $('poolinfo').textContent=!c?'':c.any?`Anomaly pool: slot ${c.t} produced ${c.nsp} spike${c.nsp>1?'s':''}, so the LIF stage was woken.`:`Anomaly pool: quiet slot, so the LIF stage stayed asleep.`;
+ NEU.forEach((_,j)=>{const b=$('nb'+j);b.style.width=Math.round(100*S.vd[j])+'%';const fired=S.fires.length&&S.fires[S.fires.length-1][j];b.className=fired?'f':'';$('nf'+j).textContent=S.fires.reduce((p,f)=>p+f[j],0)+' fired'});
+ $('ev').textContent=S.ev?JSON.stringify(S.ev,null,1):'No alert yet.';
+ const ag=S.ag;
+ if(ag){$('claim').textContent=`Agent (slot ${ag.t}): "${ag.claim} jamming detected."`+(ag.lie?' (This claim was deliberately made up.)':'');
+  const v=$('verdict');const what=ag.claim==='Broadband'?'a wide change (data or several regions)':'a change in the '+ag.claim+' region';v.textContent=ag.ok?`Supported: the region rule saw ${what}.`:`Flagged: the radio shows no ${what.replace(/^a /,'')}. Changed: ${ag.regs.join(', ')||'none'}.`;v.className='claim '+(ag.ok?'okc':'badc')}
+ else{$('claim').textContent='No claim yet.';$('verdict').textContent=''}
+ $('tb').innerHTML=Object.keys(ATT).map(k=>{const s=S.sc[k];return`<tr><td>${ATT[k]}</td><td>${s.obs}</td><td>${pct(s.lif,s.obs)}</td><td>${pct(s.rule,s.obs)}</td></tr>`}).join('');
+ $('s1').textContent=pct(S.woke,S.t);$('s2').textContent=pct(S.ops,S.dense);
+ $('s3').textContent=`${S.caught} of ${S.inj}`;$('s4').textContent=String(S.err);
+}
+
+$('neus').innerHTML=NEU.map((n,i)=>`<div class="neu"><span>${n}</span><div class="bar"><i id="nb${i}"></i></div><span id="nf${i}" class="mut">0 fired</span></div>`).join('');
+const lbl=()=>{$('jsrv').textContent=$('jsr').value+' dB';$('thrv').textContent=(+$('thr').value).toFixed(1)+' σ';$('spdv').textContent=$('spd').value+' slots/s'};
+['jsr','thr','spd'].forEach(i=>$(i).addEventListener('input',lbl));
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,acc=0,last=0;
+const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play'};
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('step').addEventListener('click',()=>{setPlay(false);tick();render()});
+$('reset').addEventListener('click',()=>{reset();for(let i=0;i<150;i++)tick();render()});
+function frame(ts){
+ if(playing&&last){acc+=(ts-last)/1000*(+$('spd').value);let n=0;while(acc>=1&&n<10){tick();acc-=1;n++}if(n)render()}else acc=0;
+ last=ts;requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>render());ro.observe($('grid'));ro.observe($('ras'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+const mo=new MutationObserver(render);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+reset();for(let i=0;i<150;i++)tick();lbl();setPlay(playing);render();requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

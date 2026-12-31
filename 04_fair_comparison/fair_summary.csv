@@ -1,0 +1,7 @@
+set-up,max delay (ms),false alarms (check),detect @ -10 dB,detect @ -12 dB,detect @ -15 dB,90% detection reached at (dB)
+"1. Toy-1 style: 1 burst, 3σ spikes",20,0.049,0.231,0.102,0.063,-6.0
+"2. 1 burst, 2σ spikes",20,0.051,0.625,0.344,0.151,-8.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",100,0.048,0.925,0.566,0.204,-10.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",100,0.051,0.679,0.298,0.113,-8.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",100,0.049,0.949,0.626,0.238,-10.0
+"6. 5 bursts, CUSUM (non-spiking)",100,0.051,0.999,0.892,0.358,-11.0

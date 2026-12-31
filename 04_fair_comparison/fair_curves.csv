@@ -1,0 +1,127 @@
+setup,jsr_db,p_detect
+"1. Toy-1 style: 1 burst, 3σ spikes",-20.0,0.05341767068273093
+"1. Toy-1 style: 1 burst, 3σ spikes",-19.0,0.05246184738955824
+"1. Toy-1 style: 1 burst, 3σ spikes",-18.0,0.05611847389558233
+"1. Toy-1 style: 1 burst, 3σ spikes",-17.0,0.05654016064257028
+"1. Toy-1 style: 1 burst, 3σ spikes",-16.0,0.05876104417670683
+"1. Toy-1 style: 1 burst, 3σ spikes",-15.0,0.06323092369477912
+"1. Toy-1 style: 1 burst, 3σ spikes",-14.0,0.07366265060240963
+"1. Toy-1 style: 1 burst, 3σ spikes",-13.0,0.08436345381526104
+"1. Toy-1 style: 1 burst, 3σ spikes",-12.0,0.10167269076305221
+"1. Toy-1 style: 1 burst, 3σ spikes",-11.0,0.1464859437751004
+"1. Toy-1 style: 1 burst, 3σ spikes",-10.0,0.23145180722891567
+"1. Toy-1 style: 1 burst, 3σ spikes",-9.0,0.3874417670682731
+"1. Toy-1 style: 1 burst, 3σ spikes",-8.0,0.6111425702811245
+"1. Toy-1 style: 1 burst, 3σ spikes",-7.0,0.8420441767068273
+"1. Toy-1 style: 1 burst, 3σ spikes",-6.0,0.973710843373494
+"1. Toy-1 style: 1 burst, 3σ spikes",-5.0,0.9985
+"1. Toy-1 style: 1 burst, 3σ spikes",-4.0,0.9998333333333334
+"1. Toy-1 style: 1 burst, 3σ spikes",-3.0,1.0
+"1. Toy-1 style: 1 burst, 3σ spikes",-2.0,1.0
+"1. Toy-1 style: 1 burst, 3σ spikes",-1.0,1.0
+"1. Toy-1 style: 1 burst, 3σ spikes",0.0,1.0
+"2. 1 burst, 2σ spikes",-20.0,0.07609375
+"2. 1 burst, 2σ spikes",-19.0,0.081296875
+"2. 1 burst, 2σ spikes",-18.0,0.09296093750000001
+"2. 1 burst, 2σ spikes",-17.0,0.10266145833333333
+"2. 1 burst, 2σ spikes",-16.0,0.12436197916666666
+"2. 1 burst, 2σ spikes",-15.0,0.1505625
+"2. 1 burst, 2σ spikes",-14.0,0.1926276041666667
+"2. 1 burst, 2σ spikes",-13.0,0.25916145833333337
+"2. 1 burst, 2σ spikes",-12.0,0.34422656250000006
+"2. 1 burst, 2σ spikes",-11.0,0.4784635416666667
+"2. 1 burst, 2σ spikes",-10.0,0.6252317708333334
+"2. 1 burst, 2σ spikes",-9.0,0.7974322916666667
+"2. 1 burst, 2σ spikes",-8.0,0.9297994791666666
+"2. 1 burst, 2σ spikes",-7.0,0.9878333333333333
+"2. 1 burst, 2σ spikes",-6.0,0.9995
+"2. 1 burst, 2σ spikes",-5.0,1.0
+"2. 1 burst, 2σ spikes",-4.0,1.0
+"2. 1 burst, 2σ spikes",-3.0,1.0
+"2. 1 burst, 2σ spikes",-2.0,1.0
+"2. 1 burst, 2σ spikes",-1.0,1.0
+"2. 1 burst, 2σ spikes",0.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-20.0,0.07870130961861782
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-19.0,0.08856229537209095
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-18.0,0.10747398460313247
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-17.0,0.12977953278470933
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-16.0,0.15704893372267942
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-15.0,0.20423621803380232
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-14.0,0.28526338377134763
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-13.0,0.3917051588355013
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-12.0,0.5657888682417485
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-11.0,0.7653009025749934
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-10.0,0.9248754092558181
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-9.0,0.9906478630209716
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-8.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-7.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-6.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-5.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-4.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-3.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-2.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",-1.0,1.0
+"3. 5 bursts, 2σ spikes, no memory (slot-clocked)",0.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-20.0,0.06270075757575758
+"4. 5 bursts, 3σ spikes, schedule-clocked",-19.0,0.06184848484848485
+"4. 5 bursts, 3σ spikes, schedule-clocked",-18.0,0.07094128787878788
+"4. 5 bursts, 3σ spikes, schedule-clocked",-17.0,0.07535227272727273
+"4. 5 bursts, 3σ spikes, schedule-clocked",-16.0,0.08570075757575758
+"4. 5 bursts, 3σ spikes, schedule-clocked",-15.0,0.11277462121212121
+"4. 5 bursts, 3σ spikes, schedule-clocked",-14.0,0.13968560606060607
+"4. 5 bursts, 3σ spikes, schedule-clocked",-13.0,0.19494507575757575
+"4. 5 bursts, 3σ spikes, schedule-clocked",-12.0,0.29809280303030306
+"4. 5 bursts, 3σ spikes, schedule-clocked",-11.0,0.4660075757575758
+"4. 5 bursts, 3σ spikes, schedule-clocked",-10.0,0.6788371212121211
+"4. 5 bursts, 3σ spikes, schedule-clocked",-9.0,0.892751893939394
+"4. 5 bursts, 3σ spikes, schedule-clocked",-8.0,0.9905
+"4. 5 bursts, 3σ spikes, schedule-clocked",-7.0,0.9998333333333334
+"4. 5 bursts, 3σ spikes, schedule-clocked",-6.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-5.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-4.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-3.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-2.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",-1.0,1.0
+"4. 5 bursts, 3σ spikes, schedule-clocked",0.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-20.0,0.08483333333333333
+"5. 5 bursts, 2σ spikes, schedule-clocked",-19.0,0.0915
+"5. 5 bursts, 2σ spikes, schedule-clocked",-18.0,0.10683333333333334
+"5. 5 bursts, 2σ spikes, schedule-clocked",-17.0,0.14383333333333334
+"5. 5 bursts, 2σ spikes, schedule-clocked",-16.0,0.168
+"5. 5 bursts, 2σ spikes, schedule-clocked",-15.0,0.238
+"5. 5 bursts, 2σ spikes, schedule-clocked",-14.0,0.30983333333333335
+"5. 5 bursts, 2σ spikes, schedule-clocked",-13.0,0.43866666666666665
+"5. 5 bursts, 2σ spikes, schedule-clocked",-12.0,0.6258333333333334
+"5. 5 bursts, 2σ spikes, schedule-clocked",-11.0,0.825
+"5. 5 bursts, 2σ spikes, schedule-clocked",-10.0,0.9486666666666667
+"5. 5 bursts, 2σ spikes, schedule-clocked",-9.0,0.9948333333333333
+"5. 5 bursts, 2σ spikes, schedule-clocked",-8.0,0.9998333333333334
+"5. 5 bursts, 2σ spikes, schedule-clocked",-7.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-6.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-5.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-4.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-3.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-2.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",-1.0,1.0
+"5. 5 bursts, 2σ spikes, schedule-clocked",0.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-20.0,0.09566666666666666
+"6. 5 bursts, CUSUM (non-spiking)",-19.0,0.1205
+"6. 5 bursts, CUSUM (non-spiking)",-18.0,0.13616666666666666
+"6. 5 bursts, CUSUM (non-spiking)",-17.0,0.18516666666666667
+"6. 5 bursts, CUSUM (non-spiking)",-16.0,0.2725
+"6. 5 bursts, CUSUM (non-spiking)",-15.0,0.358
+"6. 5 bursts, CUSUM (non-spiking)",-14.0,0.5258333333333334
+"6. 5 bursts, CUSUM (non-spiking)",-13.0,0.711
+"6. 5 bursts, CUSUM (non-spiking)",-12.0,0.892
+"6. 5 bursts, CUSUM (non-spiking)",-11.0,0.9748333333333333
+"6. 5 bursts, CUSUM (non-spiking)",-10.0,0.9988333333333334
+"6. 5 bursts, CUSUM (non-spiking)",-9.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-8.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-7.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-6.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-5.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-4.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-3.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-2.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",-1.0,1.0
+"6. 5 bursts, CUSUM (non-spiking)",0.0,1.0
