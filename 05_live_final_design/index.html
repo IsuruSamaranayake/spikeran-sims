@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPIKE-RAN final design live</title>
+<meta name="claude:search" content="An interactive toy simulator comparing four detectors of weak 5G SSB jamming on the same signal: an older slot-clocked spiking detector, a slot-clocked detector tuned for one SSB period, a schedule-clocked spiking detector and a CUSUM test. Shows live score traces, a scoreboard of detections and false alarms, and a detection-margin meter against a damage curve. Styled like a precision instrument in aluminium grey with an orange pointer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#121316,#eceef1);--pan:light-dark(#f7f8f9,#1d1e21);--line:light-dark(#c8cbd0,#34363b);--mut:light-dark(#555b63,#a1a7af);--acc:#ff4f00;--ok:light-dark(#0a7a3d,#3ccf7d);--bad:light-dark(#c8281c,#ff6a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(5vw,16px);max-width:1340px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600}
+h2{font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;font-size:16px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+#tr{width:100%;height:340px;display:block}
+.ctl label{display:block;font-size:14px;margin:10px 0 2px}
+.ctl select{width:100%;min-height:44px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hdr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="band">
+<h1>SPIKE-RAN: final design, live</h1>
+<p style="max-width:74ch;margin:0 0 6px">Weak jamming of the SSB, the 5G sync signal, watched by four detectors at once on exactly the same signal. Each detector gets 5% false alarms on a clean channel at a 20 ms SSB period. Watch which ones catch the attack, how quickly, and what happens when the cell's SSB period changes.</p>
+<p class="mut" style="margin:0 0 16px">Toy model with hand-set noise and weights: it shows the logic, not measured results. The older full-pipeline simulator is <a href="../02_toy1_live_simulator/">toy 1</a>.</p>
+<div class="top">
+ <div class="pan">
+  <div class="hdr"><span id="clk">Burst 0</span><b id="phase"></b></div>
+  <canvas id="tr" aria-label="Score traces of the four detectors over the last 100 SSB bursts"></canvas>
+  <div class="leg"><span><i style="background:#ff4f00;opacity:.35"></i>Attack window (5 bursts)</span><span><i style="background:#9aa0a8;opacity:.35"></i>Clean test window</span><span>● alarm &nbsp;○ missed attack</span><span>Dashed line = alarm threshold</span></div>
+ </div>
+ <div class="pan ctl">
+  <label for="jsr">Jammer strength on the SSB: <b id="jsrv">−10 dB</b></label>
+  <input type="range" id="jsr" min="-20" max="5" step="1" value="-10">
+  <label for="per">SSB period configured in the cell</label>
+  <select id="per"><option value="5">5 ms</option><option value="10">10 ms</option><option value="20" selected>20 ms (common default)</option><option value="40">40 ms</option><option value="80">80 ms</option><option value="160">160 ms</option></select>
+  <label for="spd">Speed: <b id="spdv">12 bursts/s</b></label>
+  <input type="range" id="spd" min="2" max="40" step="1" value="12">
+  <div class="btns"><button class="pri" id="play">Pause</button><button id="step">Step one burst</button><button id="reset">Reset counts</button></div>
+  <p class="mut" style="margin:12px 0 0">Each round starts from a settled detector: 15 clean bursts, then a 5-burst test window that is either jammed or clean, in turn. A detector raises an alarm if its score crosses its threshold inside the window. Toy 1 decides from the first burst only.</p>
+ </div>
+</div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.mrow{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:10px 0}
+.scale{position:relative;height:22px;background:var(--bg);border-radius:6px}
+.scale .dmg{position:absolute;top:-3px;bottom:-3px;width:3px;background:#7b2cbf;border-radius:2px}
+.scale .gap{position:absolute;top:8px;height:6px;border-radius:3px;opacity:.35}
+.scale .det{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:2px solid var(--pan)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-left:calc(11.5em + 10px);margin-right:calc(5.5em + 10px)}
+.okc{color:var(--ok);font-weight:600}.badc{color:var(--bad);font-weight:600}
+</style>
+<section class="band" style="padding-top:0"><div class="two">
+ <div class="pan">
+  <h2>Live scoreboard</h2>
+  <p class="mut" style="margin:0 0 8px">Running counts since the last reset, at the settings above.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Detector</th><th>Max delay</th><th>Attacks caught</th><th>False alarms</th></tr></thead><tbody id="tb"></tbody></table></div>
+ </div>
+ <div class="pan">
+  <h2>Detection margin: warn before damage?</h2>
+  <p class="mut" style="margin:0 0 4px">Dots: weakest jamming each detector catches 90% of the time (2,000 simulated rounds per point). Purple line: where users start failing (at least 10% of MIB decodes fail). The gap is the early-warning margin.</p>
+  <div id="mg"></div>
+  <div class="ticks"><span>−20 dB</span><span>−15</span><span>−10</span><span>−5</span><span>0</span></div>
+  <p class="mut" id="mgnote" style="margin:8px 0 0"></p>
+ </div>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 28px}
+.cols ul,details ul{margin:6px 0 0;padding-left:20px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<section class="band" style="padding-top:0"><div class="pan">
+<h2>What to look for</h2>
+<div class="cols">
+ <div><b>At −10 dB, 20 ms period</b><ul>
+  <li>Toy 1 catches only about a quarter of attacks: it decides from one burst with less sensitive spikes.</li>
+  <li>The final design catches about 95%, and CUSUM nearly 100%, both within 5 bursts and at 5% false alarms.</li>
+  <li>The tuned slot-clocked detector matches the final design here, because it was tuned for exactly this period.</li>
+ </ul></div>
+ <div><b>Change the SSB period</b><ul>
+  <li>At 5 ms the tuned slot-clocked detector raises about 17% false alarms; at 160 ms it gets sleepy and catches only about half the attacks.</li>
+  <li>The final design counts SSB appearances, not time, so its false alarms stay at about 5% for every period.</li>
+  <li>The cost of waiting: delay grows with the period (5 bursts × period).</li>
+ </ul></div>
+ <div><b>Honest limits</b><ul>
+  <li>CUSUM is about 1 dB more sensitive than the spiking detectors: it uses the size of each change, not only yes or no.</li>
+  <li>The spiking detector's case is energy at comparable accuracy, which only real hardware can show.</li>
+  <li>No real signals, sync, fading, trained SNN or energy figures here.</li>
+ </ul></div>
+</div>
+<details><summary>Model details</summary><ul>
+ <li>At each SSB burst: SSB power rises by 10·log10(1+J) and the PSS correlation peak falls by 10·log10(1+2J) dB, J = jammer-to-signal ratio on SSB resource elements; Gaussian noise SD 0.3 and 0.4 dB.</li>
+ <li>Spiking detectors: an UP spike if power rises more than k noise SDs, a DOWN spike if the PSS peak falls more than k SDs; each spike adds 0.6 to a leaky neuron. Toy 1: k = 3, leak 0.7 per slot, one-burst decision. Final design: k = 2, leak 0.7 per SSB burst, 5-burst window. Tuned slot-clocked: k = 2, leak per slot chosen so it equals 0.7 per burst at 20 ms.</li>
+ <li>CUSUM: S = max(0, S + z − 0.5), z = standardized combined change, 5-burst window.</li>
+ <li>Thresholds: set once at a 20 ms period for exactly 5% false alarms per test window (20,000 clean rounds, randomized at ties), then kept when the period changes.</li>
+ <li>Damage: MIB decoding failure as a logistic function of SINR on SSB elements, centred at 0 dB, at 20 dB SNR. 30 kHz subcarrier spacing, so one slot = 0.5 ms.</li>
+ <li>The same model as folder 04 of this repository (fair comparison).</li>
+</ul></details>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=mul(7);
+function randn(){let u=0;while(!u)u=rnd();const v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const SDP=.3,SDS=.4,BURN=15,WIN=5;
+const DET=[
+ {id:'old',name:'Toy 1 (old)',col:'#5f6b7a',k:3,mode:'slot',K:1},
+ {id:'tuned',name:'Slot-clocked, τ tuned for 20 ms',col:'#1c7ed6',k:2,mode:'tuned',K:5},
+ {id:'final',name:'Final design (schedule-clocked)',col:'#ff4f00',k:2,mode:'sched',K:5},
+ {id:'cusum',name:'CUSUM (non-spiking)',col:null,mode:'cusum',K:5}];
+const beta=(d,P)=>d.mode==='slot'?0.7**(2*P):d.mode==='tuned'?0.7**(2*P/40):0.7;
+function obs(J){return[10*Math.log10(1+J)+SDP*randn(),-10*Math.log10(1+2*J)+SDS*randn()]}
+function upd(d,s,x,b){if(d.mode==='cusum')return Math.max(0,s+(x[0]/SDP-x[1]/SDS)/Math.SQRT2-0.5);return b*s+0.6*(x[0]>d.k*SDP)+0.6*(x[1]<-d.k*SDS)}
+function roundMax(d,J,P){const b=beta(d,P);let s=0;for(let t=0;t<BURN;t++)s=upd(d,s,obs(0),b);let m=0;for(let t=0;t<d.K;t++){s=upd(d,s,obs(J),b);if(s>m)m=s}return m}
+function alarm(d,m){return m>d.th||(m===d.th&&rnd()<d.g)}
+// calibrate once at 20 ms for exactly 5% false alarms per test window
+rnd=mul(11);
+for(const d of DET){const a=[];for(let i=0;i<20000;i++)a.push(roundMax(d,0,20));a.sort((p,q)=>p-q);
+ d.th=a[Math.floor(0.95*a.length)];const gt=a.filter(v=>v>d.th).length/a.length,eq=a.filter(v=>v===d.th).length/a.length;d.g=eq?(0.05-gt)/eq:0}
+const JSRS=[];for(let j=-20;j<=0;j++)JSRS.push(j);
+const DMG=(()=>{for(const j of JSRS){const sinr=-10*Math.log10(1e-2+10**(j/10));if(1/(1+Math.exp(sinr))>=0.1)return j}return 0})();
+function curves(P){rnd=mul(23);for(const d of DET){d.det=null;for(const j of JSRS){let h=0;const J=10**(j/10);for(let i=0;i<2000;i++)if(alarm(d,roundMax(d,J,P)))h++;if(h/2000>=0.9){d.det=j;break}}}}
+let S,live;
+function reset(){S={b:0,phase:'burn',i:0,attack:true,hist:[],sc:DET.map(()=>({a:0,ah:0,c:0,ch:0}))};live=DET.map(()=>({s:0,m:0}))}
+function tick(){
+ const P=+$('per').value,J=10**(+$('jsr').value/10),test=S.phase==='test',jam=test&&S.attack;
+ const x=obs(jam?J:0),row={jam,test,start:test&&S.i===0,v:[],dec:null};
+ DET.forEach((d,k)=>{const L=live[k];if(S.phase==='burn'&&S.i===0){L.s=0;L.m=0}L.s=upd(d,L.s,x,beta(d,P));if(test&&S.i<d.K&&L.s>L.m)L.m=L.s;row.v.push(Math.min(L.s/d.th,2))});
+ S.i++;
+ if(S.phase==='burn'&&S.i>=BURN){S.phase='test';S.i=0}
+ else if(S.phase==='test'&&S.i>=WIN){row.dec=DET.map((d,k)=>{const al=alarm(d,live[k].m),c=S.sc[k];if(S.attack){c.a++;if(al)c.ah++}else{c.c++;if(al)c.ch++}live[k].m=0;return al});row.att=S.attack;S.attack=!S.attack;S.phase='burn';S.i=0}
+ S.hist.push(row);if(S.hist.length>100)S.hist.shift();S.b++;
+}
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+const ink=()=>isDark()?'#eceef1':'#121316';
+function draw(){
+ const c=$('tr'),r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height,d=isDark();
+ g.fillStyle=d?'#1d1e21':'#f7f8f9';g.fillRect(0,0,W,H);
+ const L=Math.min(150,W*.34),lh=(H-10)/4,cw=(W-L-4)/100,mut=d?'#a1a7af':'#555b63';
+ S.hist.forEach((h,i)=>{if(h.test){g.fillStyle=h.jam?'rgba(255,79,0,.22)':(d?'rgba(160,167,175,.16)':'rgba(120,126,134,.16)');g.fillRect(L+i*cw,0,cw+.6,H-10)}});
+ g.font='13px Geist,system-ui,sans-serif';g.textBaseline='middle';
+ DET.forEach((det,k)=>{const y0=k*lh,col=det.col||ink();
+  g.fillStyle=col;g.textAlign='right';const nm=W<560?det.name.replace(', τ tuned for 20 ms',' (20 ms)').replace(' (schedule-clocked)','').replace(' (non-spiking)',''):det.name;
+  g.fillText(nm,L-8,y0+lh/2);
+  const yv=v=>y0+lh-6-(lh-16)*v/2;
+  g.strokeStyle=mut;g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(L,yv(1));g.lineTo(W-2,yv(1));g.stroke();g.setLineDash([]);
+  g.strokeStyle=col;g.lineWidth=det.id==='final'?2.2:1.5;g.beginPath();S.hist.forEach((h,i)=>{const X=L+i*cw+cw/2,Y=yv(h.v[k]);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+  S.hist.forEach((h,i)=>{if(!h.dec)return;const X=L+i*cw+cw/2,Y=y0+8;const al=h.dec[k];
+   if(al){g.fillStyle=col;g.beginPath();g.arc(X,Y,4.5,0,7);g.fill()}else if(h.att){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.arc(X,Y,4.5,0,7);g.stroke()}});
+  if(k){g.strokeStyle=d?'#34363b':'#c8cbd0';g.lineWidth=1;g.beginPath();g.moveTo(L,y0);g.lineTo(W,y0);g.stroke()}
+ });
+}
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+function board(){
+ const P=+$('per').value;
+ $('tb').innerHTML=DET.map((d,k)=>{const c=S.sc[k];return`<tr><td><b style="color:${d.col||'inherit'}">${d.name}</b></td><td>${d.K*P} ms</td><td>${pct(c.ah,c.a)} <span class="mut">(${c.ah}/${c.a})</span></td><td class="${c.c>=20&&c.ch/c.c>0.09?'badc':''}">${pct(c.ch,c.c)} <span class="mut">(${c.ch}/${c.c})</span></td></tr>`}).join('');
+ const jsr=+$('jsr').value;$('jsrv').textContent=(jsr<0?'−'+(-jsr):jsr)+' dB';$('spdv').textContent=$('spd').value+' bursts/s';
+ $('clk').textContent=`Burst ${S.b} · ${(S.b*P/1000).toFixed(1)} s of 5G time at ${P} ms per SSB`;
+ const h=S.hist[S.hist.length-1];$('phase').textContent=!h?'':h.test?(h.jam?'Attack window: SSB jammed':'Clean test window'):'Clean bursts';
+}
+function margin(){
+ const pos=j=>100*(j+20)/20;
+ $('mg').innerHTML=DET.map(d=>{const has=d.det!==null,m=has?DMG-d.det:null,col=d.col||ink();
+  return`<div class="mrow"><span style="color:${col};font-weight:600">${d.name}</span><div class="scale"><div class="dmg" style="left:${pos(DMG)}%"></div>${has?`<div class="gap" style="left:${pos(d.det)}%;width:${pos(DMG)-pos(d.det)}%;background:${col}"></div><div class="det" style="left:${pos(d.det)}%;background:${col}"></div>`:''}</div><span class="${has&&m>0?'okc':'badc'}">${has?(m>0?'+':'')+m+' dB':'not reached'}</span></div>`}).join('');
+ $('mgnote').textContent=`At a ${$('per').value} ms SSB period. Damage starts at ${DMG<0?'−'+(-DMG):DMG} dB. Margins are measured with thresholds fixed at 20 ms.`;
+}
+function render(){draw();board()}
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,acc=0,last=0;
+const setPlay=p=>{playing=p;$('play').textContent=p?'Pause':'Play'};
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('step').addEventListener('click',()=>{setPlay(false);tick();render()});
+$('reset').addEventListener('click',()=>{reset();render()});
+$('jsr').addEventListener('input',()=>{reset();render()});
+$('per').addEventListener('change',()=>{reset();curves(+$('per').value);margin();rnd=mul(7);render()});
+$('spd').addEventListener('input',board);
+function frame(ts){if(playing&&last){acc+=(ts-last)/1000*(+$('spd').value);let n=0;while(acc>=1&&n<20){tick();acc-=1;n++}if(n)render()}else acc=0;last=ts;requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>draw());ro.observe($('tr'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{render();margin()});
+const mo=new MutationObserver(()=>{render();margin()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+curves(20);margin();rnd=mul(7);reset();for(let i=0;i<400;i++)tick();setPlay(playing);render();requestAnimationFrame(frame);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

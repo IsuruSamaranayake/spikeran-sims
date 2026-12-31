@@ -2,6 +2,8 @@
 
 Small, reproducible simulations for **SPIKE-RAN**, a research project on detecting smart 5G jamming with low-power neuromorphic hardware. SPIKE-RAN is a "Sentinel" that sits next to a 5G radio. It watches the few parts of the signal that smart jammers attack (SSB, PDCCH and DM-RS), turns changes into spikes, names the attack, and writes an evidence record that an AI agent's claims are checked against.
 
+**▶ Live demos (run in your browser):** [final design vs older designs](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/) · [toy 1: the whole pipeline](https://isurusamaranayake.github.io/spikeran-sims/02_toy1_live_simulator/)
+
 > **Please read this first.** Everything here is a simplified simulation with hand-chosen settings. It shows that the *logic* of the design works end to end and helps explain the ideas. It does **not** use real radio signals, real synchronisation, a trained SNN or neuromorphic hardware, and its numbers are **not** results to quote. The real system is meant to be measured on a cabled O-RAN testbed.
 
 ## Contents
@@ -12,6 +14,7 @@ Small, reproducible simulations for **SPIKE-RAN**, a research project on detecti
 | [`02_toy1_live_simulator`](02_toy1_live_simulator) | Interactive browser simulator of the whole pipeline, plus a headless sweep | Does the full pipeline (spikes → anomaly pool → LIF stage → region rule → evidence → validator) fit together? |
 | [`03_toy2_ssb_margin`](03_toy2_ssb_margin) | Weak SSB jamming: schedule-clocked neurons and the detection margin | Can the Sentinel warn *before* damage, and does one setting work for every SSB period? |
 | [`04_fair_comparison`](04_fair_comparison) | One-change-at-a-time comparison at equal false alarms | Which design choice really helps against weak SSB jamming? |
+| [`05_live_final_design`](05_live_final_design) | Live page: the final design against older designs on the same signal | How do the designs compare as you change jammer strength and the cell's SSB period? |
 
 ## Quick start
 
@@ -23,7 +26,7 @@ python 03_toy2_ssb_margin/toy2_ssb_margin.py
 python 04_fair_comparison/fair_comparison.py
 ```
 
-To use the live simulator, open `02_toy1_live_simulator/index.html` in any web browser. It needs no installation.
+The two live pages run online (links above), or open `02_toy1_live_simulator/index.html` or `05_live_final_design/index.html` in any web browser. They need no installation. `node 05_live_final_design/check_live.js` reruns the final-design page's own code without a browser.
 
 Each script writes its figures and tables next to itself. All runs use fixed random seeds, so they give the same numbers every time. The whole set runs in about 20 seconds on a laptop. Tested with Python 3.13, NumPy 2.5, pandas 3.0, Matplotlib 3.11 and Node 22.
 
@@ -140,17 +143,34 @@ Same signals, same 20 ms SSB period, exactly 5% false alarms for every set-up. E
 
 ---
 
+## 05 · Final design, live
+
+**[▶ Open the live page](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/)** ([`index.html`](05_live_final_design/index.html)). Four detectors watch weak SSB jamming on exactly the same signal, with live score traces, a scoreboard and a detection-margin meter. You set the jammer strength and the cell's SSB period. Every detector's threshold is fixed once at 20 ms for 5% false alarms. [`check_live.js`](05_live_final_design/check_live.js) reruns the page's own code without a browser; its full output is in [`check_results.txt`](05_live_final_design/check_results.txt).
+
+**At −10 dB** (4,000 rounds per period; caught attacks / false alarms):
+
+| Detector | 5 ms | 20 ms | 160 ms | 90% detection at | Margin before damage |
+| --- | --- | --- | --- | --- | --- |
+| Toy 1 (old): 1 burst, 3σ spikes | 23% / 5% | 23% / 5% | 23% / 2% | −6 dB | 4 dB |
+| Slot-clocked, τ tuned for 20 ms | 97% / **17%** | 95% / 5% | **48%** / 0.3% | −10 dB at 20 ms | 8 dB at 20 ms |
+| **Final design (schedule-clocked)** | **95% / 5%** | **95% / 5%** | **95% / 5%** | −10 dB | 8 dB |
+| CUSUM (non-spiking) | 100% / 5% | 100% / 5% | 100% / 5% | −11 dB | 9 dB |
+
+**What it shows.** The final design keeps the same detection and the same 5% false alarms for every SSB period, while a detector tuned for one period raises too many alarms in fast cells and misses half the attacks in slow ones. It catches weak SSB jamming about 8 dB before users start failing, against 4 dB for the toy-1 design. CUSUM remains about 1 dB more sensitive, so the spiking design's case is energy at comparable accuracy.
+
+---
+
 ## How the experiments compare
 
-Each experiment uses its own simplified settings, so numbers **cannot** be compared across folders. Only folder 04 is a like-for-like comparison.
+Each experiment uses its own simplified settings, so numbers **cannot** be compared across folders. Folders 04 and 05 share one model and are like-for-like comparisons.
 
-| | 01 Prelim | 02 Toy 1 | 03 Toy 2 | 04 Fair comparison |
-| --- | --- | --- | --- | --- |
-| Signal model | Resource-element grid, QPSK, Rayleigh fading | Per-region features, hand-set noise | SSB features only | Same as toy 2 |
-| Detector | Region rule | Toy LIF stage + region rule | LIF (two clockings) + CUSUM | Six set-ups |
-| Attacks | SSB, PDCCH, DM-RS, broadband | Those four + benign tone | SSB | SSB |
-| Key finding | Clean slots silent (0.5% false alarms); rule names attacks at ≥ 0 dB | Pipeline works end to end; weak SSB and broadband jamming are missed | About 8 dB early-warning margin; schedule clocking holds 5% false alarms for any SSB period | Sensitivity and waiting matter most; CUSUM is about 1 dB better |
-| Design part tested | Region encoding and region rule | Full pipeline and agent validator | Detection margin and schedule-clocked neurons | Spiking detectors vs a CUSUM baseline |
+| | 01 Prelim | 02 Toy 1 | 03 Toy 2 | 04 Fair comparison | 05 Final design, live |
+| --- | --- | --- | --- | --- | --- |
+| Signal model | Resource-element grid, QPSK, Rayleigh fading | Per-region features, hand-set noise | SSB features only | Same as toy 2 | Same as toy 2 |
+| Detector | Region rule | Toy LIF stage + region rule | LIF (two clockings) + CUSUM | Six set-ups | Toy 1 style, tuned slot-clocked, final design, CUSUM |
+| Attacks | SSB, PDCCH, DM-RS, broadband | Those four + benign tone | SSB | SSB | SSB |
+| Key finding | Clean slots silent (0.5% false alarms); rule names attacks at ≥ 0 dB | Pipeline works end to end; weak SSB and broadband jamming are missed | About 8 dB early-warning margin; schedule clocking holds 5% false alarms for any SSB period | Sensitivity and waiting matter most; CUSUM is about 1 dB better | Final design holds about 95% detection and 5% false alarms at every SSB period |
+| Design part tested | Region encoding and region rule | Full pipeline and agent validator | Detection margin and schedule-clocked neurons | Spiking detectors vs a CUSUM baseline | The final design against older designs |
 
 ## What none of this shows
 
