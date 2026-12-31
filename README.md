@@ -133,7 +133,7 @@ Same signals, same 20 ms SSB period, exactly 5% false alarms for every set-up. E
 | 3 | 5 bursts, 2σ spikes, no memory | 100 ms | 93% | 57% | 20% | −10 dB |
 | 4 | 5 bursts, 3σ spikes, schedule-clocked | 100 ms | 68% | 30% | 11% | −8 dB |
 | 5 | 5 bursts, 2σ spikes, schedule-clocked | 100 ms | 95% | 63% | 24% | −10 dB |
-| 6 | 5 bursts, CUSUM (non-spiking) | 100 ms | 100% | 89% | 36% | −11 dB |
+| 6 | 5 bursts, CUSUM baseline (non-spiking) | 100 ms | 100% | 89% | 36% | −11 dB |
 
 **Lessons**
 - **Spike sensitivity matters most:** 3σ → 2σ adds 40 points at −10 dB (row 1 → 2).
@@ -145,7 +145,7 @@ Same signals, same 20 ms SSB period, exactly 5% false alarms for every set-up. E
 
 ## 05 · Final design, live
 
-**[▶ Open the live page](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/)** ([`index.html`](05_live_final_design/index.html)). Four detectors watch weak SSB jamming on exactly the same signal, with live score traces, a scoreboard and a detection-margin meter. You set the jammer strength and the cell's SSB period. Every detector's threshold is fixed once at 20 ms for 5% false alarms. [`check_live.js`](05_live_final_design/check_live.js) reruns the page's own code without a browser; its full output is in [`check_results.txt`](05_live_final_design/check_results.txt).
+**[▶ Open the live page](https://isurusamaranayake.github.io/spikeran-sims/05_live_final_design/)** ([`index.html`](05_live_final_design/index.html)). Four detectors watch weak SSB jamming on exactly the same signal, with live score traces, a scoreboard and a detection-margin meter. **The final design (orange) is the proposed one;** the other three are comparisons: the earlier toy 1, a normal spiking detector tuned for one SSB period, and CUSUM, the classic cumulative-sum test used as an honest non-spiking baseline. You set the jammer strength and the cell's SSB period. Every detector's threshold is fixed once at 20 ms for 5% false alarms. [`check_live.js`](05_live_final_design/check_live.js) reruns the page's own code without a browser; its full output is in [`check_results.txt`](05_live_final_design/check_results.txt).
 
 **At −10 dB** (4,000 rounds per period; caught attacks / false alarms):
 
@@ -154,7 +154,7 @@ Same signals, same 20 ms SSB period, exactly 5% false alarms for every set-up. E
 | Toy 1 (old): 1 burst, 3σ spikes | 23% / 5% | 23% / 5% | 23% / 2% | −6 dB | 4 dB |
 | Slot-clocked, τ tuned for 20 ms | 97% / **17%** | 95% / 5% | **48%** / 0.3% | −10 dB at 20 ms | 8 dB at 20 ms |
 | **Final design (schedule-clocked)** | **95% / 5%** | **95% / 5%** | **95% / 5%** | −10 dB | 8 dB |
-| CUSUM (non-spiking) | 100% / 5% | 100% / 5% | 100% / 5% | −11 dB | 9 dB |
+| CUSUM baseline (non-spiking) | 100% / 5% | 100% / 5% | 100% / 5% | −11 dB | 9 dB |
 
 **What it shows.** The final design keeps the same detection and the same 5% false alarms for every SSB period, while a detector tuned for one period raises too many alarms in fast cells and misses half the attacks in slow ones. It catches weak SSB jamming about 8 dB before users start failing, against 4 dB for the toy-1 design. CUSUM remains about 1 dB more sensitive, so the spiking design's case is energy at comparable accuracy.
 

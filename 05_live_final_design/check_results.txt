@@ -2,24 +2,24 @@ period ms | detector | caught at -10 dB | false alarms | 90% detection at (dB) |
 5 | Toy 1 (old) | 0.231 | 0.051 | -6 | 4
 5 | Slot-clocked, τ tuned for 20 ms | 0.971 | 0.171 | -10 | 8
 5 | Final design (schedule-clocked) | 0.948 | 0.046 | -10 | 8
-5 | CUSUM (non-spiking) | 0.997 | 0.051 | -11 | 9
+5 | CUSUM baseline (non-spiking) | 0.997 | 0.051 | -11 | 9
 10 | Toy 1 (old) | 0.231 | 0.056 | -6 | 4
 10 | Slot-clocked, τ tuned for 20 ms | 0.961 | 0.099 | -10 | 8
 10 | Final design (schedule-clocked) | 0.947 | 0.048 | -10 | 8
-10 | CUSUM (non-spiking) | 0.997 | 0.052 | -11 | 9
+10 | CUSUM baseline (non-spiking) | 0.997 | 0.052 | -11 | 9
 20 | Toy 1 (old) | 0.233 | 0.053 | -6 | 4
 20 | Slot-clocked, τ tuned for 20 ms | 0.950 | 0.051 | -10 | 8
 20 | Final design (schedule-clocked) | 0.950 | 0.049 | -10 | 8
-20 | CUSUM (non-spiking) | 0.996 | 0.050 | -11 | 9
+20 | CUSUM baseline (non-spiking) | 0.996 | 0.050 | -11 | 9
 40 | Toy 1 (old) | 0.231 | 0.051 | -6 | 4
 40 | Slot-clocked, τ tuned for 20 ms | 0.922 | 0.024 | -10 | 8
 40 | Final design (schedule-clocked) | 0.948 | 0.046 | -10 | 8
-40 | CUSUM (non-spiking) | 0.997 | 0.051 | -11 | 9
+40 | CUSUM baseline (non-spiking) | 0.997 | 0.051 | -11 | 9
 80 | Toy 1 (old) | 0.242 | 0.037 | -6 | 4
 80 | Slot-clocked, τ tuned for 20 ms | 0.860 | 0.011 | -9 | 7
 80 | Final design (schedule-clocked) | 0.950 | 0.045 | -10 | 8
-80 | CUSUM (non-spiking) | 0.997 | 0.042 | -11 | 9
+80 | CUSUM baseline (non-spiking) | 0.997 | 0.042 | -11 | 9
 160 | Toy 1 (old) | 0.225 | 0.024 | -6 | 4
 160 | Slot-clocked, τ tuned for 20 ms | 0.480 | 0.003 | -8 | 6
 160 | Final design (schedule-clocked) | 0.950 | 0.051 | -10 | 8
-160 | CUSUM (non-spiking) | 0.998 | 0.051 | -11 | 9
+160 | CUSUM baseline (non-spiking) | 0.998 | 0.051 | -11 | 9

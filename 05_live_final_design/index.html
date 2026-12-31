@@ -41,6 +41,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 <section class="band">
 <h1>SPIKE-RAN: final design, live</h1>
 <p style="max-width:74ch;margin:0 0 6px">Weak jamming of the SSB, the 5G sync signal, watched by four detectors at once on exactly the same signal. Each detector gets 5% false alarms on a clean channel at a 20 ms SSB period. Watch which ones catch the attack, how quickly, and what happens when the cell's SSB period changes.</p>
+<p style="max-width:74ch;margin:0 0 6px"><b style="color:#ff4f00">Orange is the proposed design.</b> The other three are only for comparison: the earlier toy 1, a normal spiking detector tuned for one SSB period, and CUSUM, the classic statistical baseline that runs on an ordinary CPU.</p>
 <p class="mut" style="margin:0 0 16px">Toy model with hand-set noise and weights: it shows the logic, not measured results. The older full-pipeline simulator is <a href="../02_toy1_live_simulator/">toy 1</a>.</p>
 <div class="top">
  <div class="pan">
@@ -129,10 +130,10 @@ let rnd=mul(7);
 function randn(){let u=0;while(!u)u=rnd();const v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const SDP=.3,SDS=.4,BURN=15,WIN=5;
 const DET=[
- {id:'old',name:'Toy 1 (old)',col:'#5f6b7a',k:3,mode:'slot',K:1},
- {id:'tuned',name:'Slot-clocked, τ tuned for 20 ms',col:'#1c7ed6',k:2,mode:'tuned',K:5},
- {id:'final',name:'Final design (schedule-clocked)',col:'#ff4f00',k:2,mode:'sched',K:5},
- {id:'cusum',name:'CUSUM (non-spiking)',col:null,mode:'cusum',K:5}];
+ {id:'old',name:'Toy 1 (old)',short:'Toy 1 (old)',col:'#5f6b7a',k:3,mode:'slot',K:1},
+ {id:'tuned',name:'Slot-clocked, τ tuned for 20 ms',short:'Slot-clocked (20 ms)',col:'#1c7ed6',k:2,mode:'tuned',K:5},
+ {id:'final',name:'Final design (schedule-clocked)',short:'Final design',col:'#ff4f00',k:2,mode:'sched',K:5},
+ {id:'cusum',name:'CUSUM baseline (non-spiking)',short:'CUSUM baseline',col:null,mode:'cusum',K:5}];
 const beta=(d,P)=>d.mode==='slot'?0.7**(2*P):d.mode==='tuned'?0.7**(2*P/40):0.7;
 function obs(J){return[10*Math.log10(1+J)+SDP*randn(),-10*Math.log10(1+2*J)+SDS*randn()]}
 function upd(d,s,x,b){if(d.mode==='cusum')return Math.max(0,s+(x[0]/SDP-x[1]/SDS)/Math.SQRT2-0.5);return b*s+0.6*(x[0]>d.k*SDP)+0.6*(x[1]<-d.k*SDS)}
@@ -166,7 +167,7 @@ function draw(){
  S.hist.forEach((h,i)=>{if(h.test){g.fillStyle=h.jam?'rgba(255,79,0,.22)':(d?'rgba(160,167,175,.16)':'rgba(120,126,134,.16)');g.fillRect(L+i*cw,0,cw+.6,H-10)}});
  g.font='13px Geist,system-ui,sans-serif';g.textBaseline='middle';
  DET.forEach((det,k)=>{const y0=k*lh,col=det.col||ink();
-  g.fillStyle=col;g.textAlign='right';const nm=W<560?det.name.replace(', τ tuned for 20 ms',' (20 ms)').replace(' (schedule-clocked)','').replace(' (non-spiking)',''):det.name;
+  g.fillStyle=col;g.textAlign='right';const nm=det.short;
   g.fillText(nm,L-8,y0+lh/2);
   const yv=v=>y0+lh-6-(lh-16)*v/2,ty=yv(det.th/det.sc);
   g.strokeStyle=mut;g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(L,ty);g.lineTo(W-2,ty);g.stroke();g.setLineDash([]);
